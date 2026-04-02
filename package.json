@@ -1,15 +1,18 @@
 {
   "name": "twitdata-ml",
-  "displayName": "Twitdata ml",
-  "version": "0.0.1",
-  "description": "cd twitdata-ml",
-  "author": "Plasmo Corp. <foss@plasmo.com>",
+  "displayName": "TwitData-ML",
+  "version": "0.1.0",
+  "description": "Browser extension to collect Twitter/X data for Machine Learning datasets",
+  "author": "ihyaabrar",
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build",
     "package": "plasmo package"
   },
   "dependencies": {
+    "dexie": "^3.2.7",
+    "file-saver": "^2.0.5",
+    "papaparse": "^5.5.3",
     "plasmo": "0.90.5",
     "react": "18.2.0",
     "react-dom": "18.2.0"
@@ -17,7 +20,9 @@
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "4.1.1",
     "@types/chrome": "0.0.258",
+    "@types/file-saver": "^2.0.7",
     "@types/node": "20.11.5",
+    "@types/papaparse": "^5.5.2",
     "@types/react": "18.2.48",
     "@types/react-dom": "18.2.18",
     "prettier": "3.2.4",
@@ -25,7 +30,19 @@
   },
   "manifest": {
     "host_permissions": [
-      "https://*/*"
+      "https://twitter.com/*",
+      "https://x.com/*"
+    ],
+    "permissions": [
+      "storage",
+      "scripting",
+      "tabs"
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": ["tabs/*", "interceptor.js"],
+        "matches": ["https://twitter.com/*", "https://x.com/*"]
+      }
     ]
   }
 }

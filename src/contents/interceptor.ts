@@ -1,4 +1,4 @@
-import { parseGraphQLResponse, TWITTER_GRAPHQL_ENDPOINTS } from "../src/lib/parser"
+import { parseGraphQLResponse, TWITTER_GRAPHQL_ENDPOINTS } from "../lib/parser"
 
 export {}
 
