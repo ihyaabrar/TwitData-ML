@@ -3,9 +3,14 @@ import { parseGraphQLResponse, TWITTER_GRAPHQL_ENDPOINTS } from "../src/lib/pars
 export {}
 
 /**
- * Intercept Twitter GraphQL responses by monkey-patching fetch and XHR.
- * This runs in the page context via content script.
+ * IMPORTANT: Must run in MAIN world to patch window.fetch used by Twitter.
+ * Plasmo config below enables this.
  */
+export const config = {
+  matches: ["https://twitter.com/*", "https://x.com/*"],
+  world: "MAIN",
+  run_at: "document_start"
+}
 
 const GRAPHQL_BASE = "/i/api/graphql/"
 
@@ -14,7 +19,7 @@ function getEndpointFromUrl(url: string): string | null {
   return match ? match[1] : null
 }
 
-// Patch fetch
+// ── Patch fetch ──────────────────────────────────────────────────────────────
 const originalFetch = window.fetch
 window.fetch = async function (...args) {
   const response = await originalFetch.apply(this, args)
@@ -31,19 +36,20 @@ window.fetch = async function (...args) {
     const tweets = parseGraphQLResponse(json, endpoint)
 
     if (tweets.length > 0) {
-      chrome.runtime.sendMessage({
-        type: "TWEETS_CAPTURED",
-        payload: { tweets, endpoint }
-      })
+      window.dispatchEvent(
+        new CustomEvent("__twitdata_captured__", {
+          detail: { tweets, endpoint }
+        })
+      )
     }
   } catch {
-    // ignore parse errors
+    // ignore parse errors silently
   }
 
   return response
 }
 
-// Patch XMLHttpRequest
+// ── Patch XMLHttpRequest ─────────────────────────────────────────────────────
 const OriginalXHR = window.XMLHttpRequest
 class PatchedXHR extends OriginalXHR {
   private _url = ""
@@ -64,10 +70,11 @@ class PatchedXHR extends OriginalXHR {
           const tweets = parseGraphQLResponse(json, endpoint)
 
           if (tweets.length > 0) {
-            chrome.runtime.sendMessage({
-              type: "TWEETS_CAPTURED",
-              payload: { tweets, endpoint }
-            })
+            window.dispatchEvent(
+              new CustomEvent("__twitdata_captured__", {
+                detail: { tweets, endpoint }
+              })
+            )
           }
         } catch {
           // ignore
